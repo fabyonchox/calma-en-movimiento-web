@@ -298,12 +298,12 @@ export class LandscapeScene {
     this.guideGroup.add(this.ring);
     // --- Barra de respiración: se llena al inhalar y se vacía (y apaga) al exhalar ---
     this.bar = new T.Group();
-    const BW = 0.2; const BH = 0.8;
+    const BW = 0.27; const BH = 0.8;
     const frameSh = roundRectShape(T, BW + 0.03, BH + 0.03, 0.115);
     frameSh.holes.push(roundRectShape(T, BW, BH, 0.1));
     this.barFrameMat = new T.MeshBasicMaterial({ color: 0xfff3dc, transparent: true, opacity: 0, depthWrite: false, fog: false });
     this.bar.add(new T.Mesh(new T.ShapeGeometry(frameSh, 24), this.barFrameMat));
-    this.barBackMat = new T.MeshBasicMaterial({ color: 0x1b2440, transparent: true, opacity: 0, depthWrite: false, fog: false });
+    this.barBackMat = new T.MeshBasicMaterial({ color: 0x141b33, transparent: true, opacity: 0, depthWrite: false, fog: false });
     const back = new T.Mesh(new T.ShapeGeometry(roundRectShape(T, BW, BH, 0.1), 24), this.barBackMat);
     back.position.z = -0.002; this.bar.add(back);
     // relleno: degradado de turquesa (abajo) a dorado (arriba); crece desde abajo
@@ -499,8 +499,8 @@ export class LandscapeScene {
     const h = Math.max(0.001, this.barFillMax * size);
     this.barFill.scale.y = h;
     this.barFillMat.opacity = k * (0.45 + 0.55 * size); // al exhalar se vacía y se apaga
-    this.barFrameMat.opacity = k * 0.9;
-    this.barBackMat.opacity = k * 0.35;
+    this.barFrameMat.opacity = k * 0.95;
+    this.barBackMat.opacity = k * 0.6;
     this.barTip.position.set(0, this.barFill.position.y + h, 0.004);
     this.barTip.scale.setScalar((0.2 + 0.18 * size) * (hold ? 1 + 0.12 * Math.sin(this.pulse * 5) : 1));
     this.barTipMat.opacity = k * (0.3 + 0.6 * size);
@@ -549,17 +549,18 @@ export class LandscapeScene {
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.shadowColor = 'rgba(40,40,60,0.55)'; g.shadowBlur = 14;
     g.fillStyle = '#fffaf0';
-    g.font = '600 64px ' + FONT;
+    g.font = '600 76px ' + FONT;
     let ww = g.measureText(word).width;
-    if (ww > c.width - 150) { g.font = '600 52px ' + FONT; ww = g.measureText(word).width; }
+    if (ww > c.width - 170) { g.font = '600 60px ' + FONT; ww = g.measureText(word).width; }
     const cx = c.width / 2 - (count ? 34 : 0);
     // fondo suave detrás del texto: se lee igual sobre cielos claros u oscuros
-    g.shadowBlur = 0; g.fillStyle = 'rgba(25,30,55,0.45)';
-    const bw = ww + (count ? 130 : 60); const bx = c.width / 2 - bw / 2;
-    g.beginPath(); g.moveTo(bx + 40, 30); g.arcTo(bx + bw, 30, bx + bw, 130, 40); g.arcTo(bx + bw, 130, bx, 130, 40); g.arcTo(bx, 130, bx, 30, 40); g.arcTo(bx, 30, bx + bw, 30, 40); g.closePath(); g.fill();
+    g.shadowBlur = 0; g.fillStyle = 'rgba(20,26,50,0.66)';
+    const bw = ww + (count ? 150 : 80); const bx = c.width / 2 - bw / 2;
+    g.beginPath(); g.moveTo(bx + 54, 14); g.arcTo(bx + bw, 14, bx + bw, 146, 54); g.arcTo(bx + bw, 146, bx, 146, 54); g.arcTo(bx, 146, bx, 14, 54); g.arcTo(bx, 14, bx + bw, 14, 54); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(255,243,220,0.35)'; g.lineWidth = 3; g.stroke();
     g.shadowColor = 'rgba(40,40,60,0.55)'; g.shadowBlur = 10; g.fillStyle = '#fffaf0';
     g.fillText(word, cx, c.height / 2);
-    if (count) { g.font = '500 54px ' + FONT; g.globalAlpha = 0.8; g.fillText(String(count), cx + ww / 2 + 44, c.height / 2 + 2); g.globalAlpha = 1; }
+    if (count) { g.font = '500 62px ' + FONT; g.globalAlpha = 0.85; g.fillText(String(count), cx + ww / 2 + 52, c.height / 2 + 2); g.globalAlpha = 1; }
     this.wordTex.needsUpdate = true;
   }
 }
