@@ -630,6 +630,7 @@ function isControllerGrasping(c) {
 
 /* ================= Articulaciones y Modelos Visuales 3D ================= */
 
+const _headPos = new THREE.Vector3();
 function buildControllerVisual(g) {
   if (g.userData.built) return;
   g.userData.built = true;
@@ -2482,7 +2483,7 @@ function update(dt, now) {
   for (const c of controllers) {
     if (c.hand && c.hand.visible) {
       setHandLook(c.hand, S.cfg && S.cfg.handLook);
-      updateHandBones(c.hand);
+      updateHandBones(c.hand, camera ? camera.getWorldPosition(_headPos) : null, isPaisaje() && S.phase === 'play');
     }
   }
 
@@ -2916,7 +2917,7 @@ function loop() {
 
 initForm();
 
-export const APP_VERSION = '0.12.10';
+export const APP_VERSION = '0.12.11';
 export const __test = { S, update, onButton, phaseModel, enterVR, initThree, get camera() { return camera; }, get renderer() { return renderer; }, get scene() { return scene; }, DEFAULTS, baskets, controllers, get apple() { return targetAppleGroup; }, get fair() { return fairScene; }, get critters() { return critters; }, get guide() { return guide; }, get anchor() { return anchor; }, get breathScene() { return breathScene; }, get spaceScene() { return spaceScene; }, get gardenEnv() { return gardenEnv; }, get spaceK() { return spaceK; }, get landscapeScene() { return landscapeScene; }, get paisK() { return paisK; }, startPlay,
   // Vista previa del viaje por el espacio (k: 0..1) y del atardecer/noche (d: 0..2)
   previewSpace(k, d = 2, secs = 2) { if (!spaceScene) spaceScene = new SpaceScene(THREE, anchor); spaceK = k; spaceScene.setAmount(k); setGardenFade(1 - k); for (let i = 0; i < 60; i++) { duskTo(d, 0.2); spaceScene.step(secs / 60, 0.5); } } };

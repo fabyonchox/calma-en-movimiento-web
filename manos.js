@@ -152,10 +152,45 @@ export function setHandLook(hd, look) {
 
 const _n = new THREE.Vector3(); const _a = new THREE.Vector3(); const _b = new THREE.Vector3(); const _c = new THREE.Vector3();
 
-export function updateHandBones(hd) {
+// Si la mano queda muy cerca de los lentes, se ve como un disco color piel que tapa la vista: se oculta el dibujo
+// (no el tacto: el juego sigue usando la posición de los dedos) y vuelve al alejarla. Histéresis para que no parpadee.
+export const HAND_HIDE_NEAR = 0.20; // m: por debajo, se oculta
+export const HAND_SHOW_FAR = 0.27; // m: por encima, se vuelve a mostrar
+const _wp = new THREE.Vector3();
+
+export function nearestJointDistance(hd, head) {
+  let best = Infinity;
+  for (const name of JOINT_NAMES) {
+    const g = hd.joints && hd.joints[name];
+    if (!g || !g.visible) continue;
+    g.getWorldPosition(_wp);
+    best = Math.min(best, _wp.distanceTo(head));
+  }
+  return best;
+}
+
+function setHandMeshesVisible(hd, on) {
+  for (const name of JOINT_NAMES) { const g = hd.joints && hd.joints[name]; if (g) g.children.forEach((m) => { m.visible = on; }); }
+  if (!on) {
+    (hd.userData.bones || []).forEach((b) => { b.mesh.visible = false; });
+    if (hd.userData.palm) hd.userData.palm.visible = false;
+  }
+}
+
+export function updateHandBones(hd, head, forceHide = false) {
   if (!hd || !hd.visible || !hd.userData.bones) return;
   const joints = hd.joints;
   if (!joints) return;
+  // Respira 360: no se necesitan las manos; ocultarlas evita "manos fantasma" congeladas cuando el visor pierde el seguimiento
+  if (forceHide) { if (!hd.userData.nearHidden) setHandMeshesVisible(hd, false); hd.userData.nearHidden = true; return; }
+  if (head) {
+    const d = nearestJointDistance(hd, head);
+    const was = !!hd.userData.nearHidden;
+    const hide = was ? d < HAND_SHOW_FAR : d < HAND_HIDE_NEAR;
+    hd.userData.nearHidden = hide;
+    if (hide) { if (!was) setHandMeshesVisible(hd, false); return; }
+    if (was) setHandMeshesVisible(hd, true);
+  }
 
   for (const b of hd.userData.bones) {
     const jA = joints[b.a]; const jB = joints[b.b];
