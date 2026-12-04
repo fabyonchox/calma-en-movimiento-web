@@ -720,7 +720,7 @@ function initThree() {
 
   menuPanel = new VRPanel(THREE, { width: 1.25, height: 0.78 });
   menuPanel.mesh.position.set(0, 1.15, -1.0);
-  hudPanel = new VRPanel(THREE, { width: 0.6, height: 0.3 });
+  hudPanel = new VRPanel(THREE, { width: 0.26, height: 0.1, px: 512 }); // solo un botón chico de Pausa
   hudPanel.mesh.position.set(0, 0.72, -1.1);
   hudPanel.mesh.rotation.x = -0.35;
   menuPanel.mesh.visible = false;
@@ -1621,10 +1621,7 @@ function phaseModel() {
       return {
         panel: 'hud',
         model: {
-          title: '',
-          titleSize: 22,
-          lineSize: 26,
-          lines: [cfg.gameMode === 'breath' && cfg.breathContent === 'paisaje' ? 'Respira con la luz, a tu ritmo.' : cfg.gameMode === 'breath' ? (breathScene && breathScene.stage === 'birds' ? 'Mira hacia la luz para llamar a los pajaritos.' : 'Sigue a la estrella con tu respiración.') : S.msgIdx === 0 && cfg.gameMode === 'fair' ? 'Toma una pelota y lánzala hacia los tarros.' : S.msgIdx === 0 && cfg.gameMode === 'apples' ? 'Toma la manzana y déjala en el canasto.' : MESSAGES[S.msgIdx]],
+          compact: true,
           buttons: [{ id: 'pause', label: 'Pausa', secondary: true }],
           cols: 1,
         },
@@ -2917,7 +2914,7 @@ function loop() {
 
 initForm();
 
-export const APP_VERSION = '0.12.12';
+export const APP_VERSION = '0.12.13';
 export const __test = { S, update, onButton, phaseModel, enterVR, initThree, get camera() { return camera; }, get renderer() { return renderer; }, get scene() { return scene; }, DEFAULTS, baskets, controllers, get apple() { return targetAppleGroup; }, get fair() { return fairScene; }, get critters() { return critters; }, get guide() { return guide; }, get anchor() { return anchor; }, get breathScene() { return breathScene; }, get spaceScene() { return spaceScene; }, get gardenEnv() { return gardenEnv; }, get spaceK() { return spaceK; }, get landscapeScene() { return landscapeScene; }, get paisK() { return paisK; }, startPlay,
   // Vista previa del viaje por el espacio (k: 0..1) y del atardecer/noche (d: 0..2)
   previewSpace(k, d = 2, secs = 2) { if (!spaceScene) spaceScene = new SpaceScene(THREE, anchor); spaceK = k; spaceScene.setAmount(k); setGardenFade(1 - k); for (let i = 0; i < 60; i++) { duskTo(d, 0.2); spaceScene.step(secs / 60, 0.5); } } };

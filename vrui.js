@@ -71,6 +71,29 @@ export class VRPanel {
         };
       }
 
+      // Botón compacto (Pausa durante el juego): solo una pastilla pequeña y discreta, sin tarjeta ni texto
+      if (m.compact && (m.buttons || []).length) {
+        const b = m.buttons[0];
+        const r = { ...b, x: 6, y: 6, w: W - 12, h: H - 12 };
+        this.rects = [r];
+        const hot = r.id === this.hover;
+        const rad = r.h / 2;
+        c.beginPath(); c.roundRect(r.x, r.y, r.w, r.h, rad);
+        c.fillStyle = hot ? '#66f0c4' : 'rgba(13, 30, 36, 0.62)'; c.fill();
+        c.strokeStyle = hot ? '#ffffff' : 'rgba(255, 255, 255, 0.45)'; c.lineWidth = 3; c.stroke();
+        // icono de pausa (dos barras) y la palabra
+        const ink = hot ? '#082025' : 'rgba(255, 255, 255, 0.92)';
+        c.fillStyle = ink;
+        const bh = r.h * 0.42; const bw = r.h * 0.11; const ix = r.x + r.h * 0.5;
+        c.beginPath(); c.roundRect(ix, r.y + (r.h - bh) / 2, bw, bh, bw / 2); c.fill();
+        c.beginPath(); c.roundRect(ix + bw * 1.9, r.y + (r.h - bh) / 2, bw, bh, bw / 2); c.fill();
+        c.font = '600 ' + Math.round(r.h * 0.4) + 'px Fredoka, Inter, system-ui, sans-serif';
+        c.textAlign = 'left'; c.textBaseline = 'middle';
+        c.fillText(r.label, ix + bw * 3.6, r.y + r.h / 2 + 2);
+        this.texture.needsUpdate = true;
+        return;
+      }
+
       // 1. Fondo de cristal translúcido (Glassmorphism con gradiente)
       const bgGrad = c.createLinearGradient(0, 0, 0, H);
       bgGrad.addColorStop(0.0, 'rgba(13, 30, 36, 0.99)');
