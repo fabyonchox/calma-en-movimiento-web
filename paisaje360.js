@@ -295,26 +295,35 @@ export class LandscapeScene {
     this.guideGroup.add(this.ring);
     // --- Barra de respiración: se llena al inhalar y se vacía (y apaga) al exhalar ---
     this.bar = new T.Group();
-    const BW = 0.27; const BH = 0.8;
-    const frameSh = roundRectShape(T, BW + 0.03, BH + 0.03, 0.115);
-    frameSh.holes.push(roundRectShape(T, BW, BH, 0.1));
+    const BW = 0.2; const BH = 0.74; // cápsula esbelta: extremos totalmente redondos
+    const R = BW / 2;
+    const frameSh = roundRectShape(T, BW + 0.024, BH + 0.024, R + 0.012);
+    frameSh.holes.push(roundRectShape(T, BW, BH, R));
     this.barFrameMat = new T.MeshBasicMaterial({ color: 0xfff3dc, transparent: true, opacity: 0, depthWrite: false, fog: false });
-    this.bar.add(new T.Mesh(new T.ShapeGeometry(frameSh, 24), this.barFrameMat));
+    this.bar.add(new T.Mesh(new T.ShapeGeometry(frameSh, 32), this.barFrameMat));
     this.barBackMat = new T.MeshBasicMaterial({ color: 0x141b33, transparent: true, opacity: 0, depthWrite: false, fog: false });
-    const back = new T.Mesh(new T.ShapeGeometry(roundRectShape(T, BW, BH, 0.1), 24), this.barBackMat);
+    const back = new T.Mesh(new T.ShapeGeometry(roundRectShape(T, BW, BH, R), 32), this.barBackMat);
     back.position.z = -0.002; this.bar.add(back);
-    // relleno: degradado de turquesa (abajo) a dorado (arriba); crece desde abajo
-    const fillGeo = new T.PlaneGeometry(BW - 0.04, 1, 1, 8);
-    fillGeo.translate(0, 0.5, 0);
-    const cols = []; const pa = fillGeo.attributes.position;
-    const lo = new T.Color(0x5fd0c8); const hi = new T.Color(0xffd27a);
-    for (let i = 0; i < pa.count; i++) { const c = lo.clone().lerp(hi, pa.getY(i)); cols.push(c.r, c.g, c.b); }
-    fillGeo.setAttribute('color', new T.Float32BufferAttribute(cols, 3));
+    // relleno: cápsula que crece desde abajo (degradado de turquesa a dorado); su geometría se recalcula con la altura
+    this.barInnerW = BW - 0.04; this.barBottom = -BH / 2 + 0.02; this.barFillMax = BH - 0.04;
+    this.barFillSeg = 14;
+    const nPts = 2 * (this.barFillSeg + 1);
+    const fillGeo = new T.BufferGeometry();
+    fillGeo.setAttribute('position', new T.BufferAttribute(new Float32Array((nPts + 1) * 3), 3));
+    fillGeo.setAttribute('color', new T.BufferAttribute(new Float32Array((nPts + 1) * 3), 3));
+    const fi = []; for (let i = 0; i < nPts; i++) fi.push(nPts, i, (i + 1) % nPts);
+    fillGeo.setIndex(fi);
     this.barFillMat = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, fog: false });
     this.barFill = new T.Mesh(fillGeo, this.barFillMat);
-    this.barFill.position.set(0, -BH / 2 + 0.03, 0.002);
-    this.barFillMax = BH - 0.06;
+    this.barFill.frustumCulled = false;
+    this.barFill.position.z = 0.002;
+    this.barLo = new T.Color(0x5fd0c8); this.barHi = new T.Color(0xffd27a);
+    this.setBarFill(0.001);
     this.bar.add(this.barFill);
+    // brillo de vidrio: una franja suave a la izquierda, sobre todo el largo
+    this.barShineMat = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, fog: false });
+    const shine = new T.Mesh(new T.ShapeGeometry(roundRectShape(T, 0.026, BH - 0.1, 0.013), 12), this.barShineMat);
+    shine.position.set(-BW / 2 + 0.05, 0, 0.003); this.bar.add(shine);
     this.barTipMat = new T.SpriteMaterial({ map: this.glowMat.map, color: 0xffe9b0, transparent: true, depthWrite: false, fog: false, opacity: 0, blending: T.AdditiveBlending });
     this.barTip = new T.Sprite(this.barTipMat); this.barTip.scale.setScalar(0.3);
     this.bar.add(this.barTip);
@@ -349,11 +358,11 @@ export class LandscapeScene {
     this.group.add(this.scenery);
 
     // Palabra (y cuenta) bajo la luz
-    this.wordCanvas = makeCanvas(512, 160);
+    this.wordCanvas = makeCanvas(768, 240);
     this.wordTex = this.wordCanvas ? new T.CanvasTexture(this.wordCanvas) : null;
     if (this.wordTex && T.SRGBColorSpace) this.wordTex.colorSpace = T.SRGBColorSpace;
     this.wordMat = new T.MeshBasicMaterial({ map: this.wordTex, transparent: true, depthWrite: false, fog: false, opacity: 0 });
-    this.word = new T.Mesh(new T.PlaneGeometry(0.78, 0.244), this.wordMat);
+    this.word = new T.Mesh(new T.PlaneGeometry(0.96, 0.3), this.wordMat);
     this.word.position.y = 0.5; // sobre la luz: no choca con el botón de pausa, que está más abajo
     this.guideGroup.add(this.word);
     this.lastText = '';
@@ -501,16 +510,34 @@ export class LandscapeScene {
     this.wordMat.opacity = Math.min(1, k * 1.5) * 0.95;
   }
 
+  // Relleno en forma de cápsula con altura h (m): extremos redondos aunque sea muy bajo; color según la altura dentro de la barra
+  setBarFill(h) {
+    const w = this.barInnerW / 2; const r = Math.min(w, h / 2); const seg = this.barFillSeg;
+    const pa = this.barFill.geometry.attributes.position; const ca = this.barFill.geometry.attributes.color;
+    const col = new this.T.Color();
+    let n = 0;
+    const put = (x, y) => {
+      pa.setXYZ(n, x, y, 0);
+      col.copy(this.barLo).lerp(this.barHi, Math.min(1, Math.max(0, (y - this.barBottom) / this.barFillMax)));
+      ca.setXYZ(n, col.r, col.g, col.b); n++;
+    };
+    const y0 = this.barBottom;
+    for (let i = 0; i <= seg; i++) { const a = Math.PI + (i / seg) * Math.PI; put(Math.cos(a) * r, y0 + r + Math.sin(a) * r); } // casquete de abajo
+    for (let i = 0; i <= seg; i++) { const a = (i / seg) * Math.PI; put(Math.cos(a) * r, y0 + h - r + Math.sin(a) * r); } // casquete de arriba
+    put(0, y0 + h / 2); // centro del abanico
+    pa.needsUpdate = true; ca.needsUpdate = true;
+  }
+
   drawBar(k, size, dt) {
     if (!this.bar.visible) return;
     const hold = this.breathName === 'hold' || this.breathName === 'holdOut';
     this.pulse = (this.pulse || 0) + dt;
     const h = Math.max(0.001, this.barFillMax * size);
-    this.barFill.scale.y = h;
+    this.setBarFill(h);
     this.barFillMat.opacity = k * (0.45 + 0.55 * size); // al exhalar se vacía y se apaga
     this.barFrameMat.opacity = k * 0.95;
-    this.barBackMat.opacity = k * 0.6;
-    this.barTip.position.set(0, this.barFill.position.y + h, 0.004);
+    this.barBackMat.opacity = k * 0.6; this.barShineMat.opacity = k * 0.16;
+    this.barTip.position.set(0, this.barBottom + h, 0.004);
     this.barTip.scale.setScalar((0.2 + 0.18 * size) * (hold ? 1 + 0.12 * Math.sin(this.pulse * 5) : 1));
     this.barTipMat.opacity = k * (0.3 + 0.6 * size);
   }
@@ -556,20 +583,34 @@ export class LandscapeScene {
     if (!g) return;
     g.clearRect(0, 0, c.width, c.height);
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.shadowColor = 'rgba(40,40,60,0.55)'; g.shadowBlur = 14;
-    g.fillStyle = '#fffaf0';
-    g.font = '600 76px ' + FONT;
+    const countdown = word === 'Comenzamos en'; // antes de empezar: texto más chico y número grande en un círculo
+    const fs = countdown ? 56 : 72;
+    g.font = '600 ' + fs + 'px ' + FONT;
     let ww = g.measureText(word).width;
-    if (ww > c.width - 170) { g.font = '600 60px ' + FONT; ww = g.measureText(word).width; }
-    const cx = c.width / 2 - (count ? 34 : 0);
-    // fondo suave detrás del texto: se lee igual sobre cielos claros u oscuros
-    g.shadowBlur = 0; g.fillStyle = 'rgba(20,26,50,0.66)';
-    const bw = ww + (count ? 150 : 80); const bx = c.width / 2 - bw / 2;
-    g.beginPath(); g.moveTo(bx + 54, 14); g.arcTo(bx + bw, 14, bx + bw, 146, 54); g.arcTo(bx + bw, 146, bx, 146, 54); g.arcTo(bx, 146, bx, 14, 54); g.arcTo(bx, 14, bx + bw, 14, 54); g.closePath(); g.fill();
-    g.strokeStyle = 'rgba(255,243,220,0.35)'; g.lineWidth = 3; g.stroke();
-    g.shadowColor = 'rgba(40,40,60,0.55)'; g.shadowBlur = 10; g.fillStyle = '#fffaf0';
-    g.fillText(word, cx, c.height / 2);
-    if (count) { g.font = '500 62px ' + FONT; g.globalAlpha = 0.85; g.fillText(String(count), cx + ww / 2 + 52, c.height / 2 + 2); g.globalAlpha = 1; }
+    const hasNum = !!count;
+    const cd = countdown ? 124 : 104; // diámetro del círculo del número
+    const gap = hasNum ? 28 : 0; const padX = 52; const ph = 168;
+    // si no cabe, se achica la letra (nunca se aprieta ni se corta)
+    const maxW = c.width - 48;
+    let total = ww + (hasNum ? gap + cd : 0) + padX * 2;
+    if (total > maxW) { const k = (maxW - padX * 2 - (hasNum ? gap + cd : 0)) / ww; g.font = '600 ' + Math.floor(fs * k) + 'px ' + FONT; ww = g.measureText(word).width; total = ww + (hasNum ? gap + cd : 0) + padX * 2; }
+    const x0 = (c.width - total) / 2; const y0 = (c.height - ph) / 2;
+    // pastilla oscura, redondeada del todo, con borde fino: se lee igual sobre cielos claros u oscuros
+    const rr = ph / 2;
+    g.beginPath(); g.moveTo(x0 + rr, y0); g.lineTo(x0 + total - rr, y0); g.arc(x0 + total - rr, y0 + rr, rr, -Math.PI / 2, Math.PI / 2); g.lineTo(x0 + rr, y0 + ph); g.arc(x0 + rr, y0 + rr, rr, Math.PI / 2, Math.PI * 1.5); g.closePath();
+    g.fillStyle = 'rgba(20,26,50,0.68)'; g.fill();
+    g.strokeStyle = 'rgba(255,243,220,0.38)'; g.lineWidth = 3; g.stroke();
+    g.shadowColor = 'rgba(0,0,0,0.35)'; g.shadowBlur = 8; g.fillStyle = '#fffaf0';
+    g.fillText(word, x0 + padX + ww / 2, c.height / 2 + 2);
+    g.shadowBlur = 0;
+    if (hasNum) {
+      const cx = x0 + padX + ww + gap + cd / 2; const cy = c.height / 2;
+      g.beginPath(); g.arc(cx, cy, cd / 2, 0, Math.PI * 2);
+      g.fillStyle = 'rgba(255,226,160,0.18)'; g.fill();
+      g.strokeStyle = 'rgba(255,226,160,0.75)'; g.lineWidth = 4; g.stroke();
+      g.fillStyle = '#fff3d4'; g.font = '700 ' + (countdown ? 70 : 58) + 'px ' + FONT;
+      g.fillText(String(count), cx, cy + 3);
+    }
     this.wordTex.needsUpdate = true;
   }
 }
