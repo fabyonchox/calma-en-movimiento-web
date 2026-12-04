@@ -2429,6 +2429,8 @@ function update(dt, now) {
     placeAnchor();
     // Respira no usa el alcance del brazo: pasa directo a "listo"
     S.phase = isBreath() ? 'ready' : 'calib';
+    // Respira 360: se arma el paisaje mientras el paciente lee la instrucción (así no hay tirón al empezar)
+    if (isPaisaje()) { try { if (!landscapeScene) landscapeScene = makeLandscape(); landscapeScene.configure(S.cfg, S.eyeH); } catch (e) { /* se arma al iniciar */ } }
   }
   if (S.phase === 'bye' && now >= S.byeAt && session) {
     const s = session;
@@ -2558,7 +2560,7 @@ function update(dt, now) {
   // Respira 360: el jardín se desvanece y aparece el paisaje (~4 s); al terminar, vuelve el jardín
   const paisTarget = paisOn ? 1 : 0;
   if (landscapeScene) {
-    paisK += Math.sign(paisTarget - paisK) * Math.min(Math.abs(paisTarget - paisK), dt * 0.25);
+    paisK += Math.sign(paisTarget - paisK) * Math.min(Math.abs(paisTarget - paisK), dt * 0.5);
     landscapeScene.setVisible(paisK > 0);
     landscapeScene.setAmount(paisK);
   }

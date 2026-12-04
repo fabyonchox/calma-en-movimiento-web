@@ -757,8 +757,16 @@
                 <div>
                   <label for="cfgBreathSettle">Llegada y vuelta a la calma</label>
                   <select id="cfgBreathSettle">
-                    <option value="on" selected>Sí (1 min cada una)</option>
+                    <option value="on" selected>Sí (llegada y vuelta)</option>
                     <option value="off">No</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="cfgBreathSettleSecs">Duración de la llegada</label>
+                  <select id="cfgBreathSettleSecs">
+                    <option value="20">20 segundos</option>
+                    <option value="30" selected>30 segundos</option>
+                    <option value="60">1 minuto</option>
                   </select>
                 </div>
                 <div>
@@ -1025,7 +1033,7 @@
   </main>
 </div>
 
-<p style="text-align:center; color:var(--muted); font-size:0.8rem; margin:18px 0 0;">Panel del kinesiólogo · versión 0.12.5 · prototipo no validado clínicamente</p>
+<p style="text-align:center; color:var(--muted); font-size:0.8rem; margin:18px 0 0;">Panel del kinesiólogo · versión 0.12.6 · prototipo no validado clínicamente</p>
 <script type="module" src="./terapeuta.js"></script>
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').catch(function () {}); }); }

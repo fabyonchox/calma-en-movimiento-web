@@ -8,10 +8,10 @@ Respira 360 busca aquí una foto por paisaje. Si una foto no está, el juego usa
 | `nubes.jpg` | Cielo con nubes (Poly Haven «Citrus Orchard Pure Sky», CC0) — incluida |
 | `atardecer.jpg` | Tarde despejada (Poly Haven «Qwantani Late Afternoon Pure Sky», CC0) — incluida |
 | `noche.jpg` | Noche estrellada (Poly Haven «Qwantani Night Pure Sky», CC0) — incluida |
-| `playa.jpg` | Playa al amanecer |
-| `cascada.jpg` | Río y cascada |
-| `pradera.jpg` | Pradera |
-| `bosque.jpg` | Bosque |
+| `playa.jpg` | Playa y bahía (Poly Haven «Secluded Beach», CC0) — incluida |
+| `cascada.jpg` | Río en el bosque (Poly Haven «Lauter Waterfall», CC0) — incluida |
+| `pradera.jpg` | Pradera (Poly Haven «Meadow 2», CC0) — incluida |
+| `bosque.jpg` | Bosque con musgo (Poly Haven «Mossy Forest», CC0) — incluida |
 
 Requisitos:
 

@@ -44,6 +44,7 @@ export const DEFAULTS = {
   // Respira 360 (ver documento "Protocolo Respira 360")
   breathLandscape: 'amanecer', // amanecer | nubes | atardecer | noche | playa | cascada | pradera | bosque
   breathGuidedMin: 5, // minutos de respiración guiada: 3 | 5 | 8 | 10
+  breathSettleSecs: 30, // duración de la llegada en segundos (20, 30 o 60; valor técnico, a confirmar por el equipo)
   breathSettle: 'on', // llegada y vuelta a la calma (1 min cada una): 'on' | 'off'
   breathCount: 'off', // cuenta de segundos visible: 'on' | 'off'
   breathVisual: 'barra', // guía visual de Respira 360: 'barra' | 'flor' | 'luz'
@@ -92,6 +93,7 @@ export function normalizeConfig(raw = {}) {
   c.breathContent = ['ambos', 'estrella', 'pajaros', 'paisaje'].includes(c.breathContent) ? c.breathContent : DEFAULTS.breathContent;
   c.breathLandscape = ['amanecer', 'nubes', 'atardecer', 'noche', 'playa', 'cascada', 'pradera', 'bosque'].includes(c.breathLandscape) ? c.breathLandscape : DEFAULTS.breathLandscape;
   c.breathGuidedMin = [3, 5, 8, 10].includes(Number(c.breathGuidedMin)) ? Number(c.breathGuidedMin) : DEFAULTS.breathGuidedMin;
+  c.breathSettleSecs = [20, 30, 60].includes(Number(c.breathSettleSecs)) ? Number(c.breathSettleSecs) : DEFAULTS.breathSettleSecs;
   c.breathSettle = c.breathSettle === 'off' || c.breathSettle === false ? 'off' : 'on';
   c.breathCount = c.breathCount === 'on' || c.breathCount === true ? 'on' : 'off';
   c.breathVoice = ['inicio', 'todas', 'off'].includes(c.breathVoice) ? c.breathVoice : DEFAULTS.breathVoice;
@@ -112,7 +114,7 @@ export function normalizeConfig(raw = {}) {
 }
 
 // Campos que la tablet del evaluador puede cambiar en el visor. Cualquier otro campo se ignora.
-export const REMOTE_KEYS = ['gameMode', 'zone', 'side', 'position', 'minutes', 'reps', 'dwell', 'size', 'feedback', 'limitReach', 'ambient', 'audio3d', 'handLook', 'appleLevel', 'appleSpeed', 'appleArc', 'reachZone', 'reachMax', 'fairLevel', 'guide', 'guideProgress', 'fairDist', 'breathPattern', 'neckRange', 'breathContent', 'breathLandscape', 'breathGuidedMin', 'breathSettle', 'breathCount', 'breathVoice', 'breathVisual'];
+export const REMOTE_KEYS = ['gameMode', 'zone', 'side', 'position', 'minutes', 'reps', 'dwell', 'size', 'feedback', 'limitReach', 'ambient', 'audio3d', 'handLook', 'appleLevel', 'appleSpeed', 'appleArc', 'reachZone', 'reachMax', 'fairLevel', 'guide', 'guideProgress', 'fairDist', 'breathPattern', 'neckRange', 'breathContent', 'breathLandscape', 'breathGuidedMin', 'breathSettle', 'breathSettleSecs', 'breathCount', 'breathVoice', 'breathVisual'];
 
 // Mezcla la configuración actual del visor con la que manda la tablet y la normaliza.
 export function mergeConfig(current, incoming) {

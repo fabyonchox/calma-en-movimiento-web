@@ -190,11 +190,11 @@ export const BACK_SECS = 60;
 export const CLOSE_SECS = 20;
 
 // Reparto de la sesión: llegada · respiración guiada (ciclos completos) · vuelta a la calma · cierre.
-export function landscapePlan(guidedMin, settleOn, key) {
+export function landscapePlan(guidedMin, settleOn, key, settleSecs = SETTLE_SECS) {
   const cyc = cycleSecs(key);
   const want = Math.max(1, guidedMin || 5) * 60;
   const guided = Math.max(1, Math.round(want / cyc)) * cyc; // nunca corta una respiración a la mitad
-  const settle = settleOn ? SETTLE_SECS : 0;
+  const settle = settleOn ? settleSecs : 0;
   const back = settleOn ? BACK_SECS : 0;
   return { settle, guided, back, close: CLOSE_SECS, total: settle + guided + back + CLOSE_SECS, cycles: Math.round(guided / cyc) };
 }

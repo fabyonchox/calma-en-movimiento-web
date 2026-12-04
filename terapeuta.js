@@ -62,7 +62,7 @@ const CFG_FIELDS = {
   minutes: 'cfgMin', reps: 'cfgReps', dwell: 'cfgDwell', size: 'cfgSize', feedback: 'cfgFeedback',
   guide: 'cfgGuide', guideProgress: 'cfgGuideProgress', fairDist: 'cfgFairDist', audio3d: 'cfgAudio3d', handLook: 'cfgHandLook', appleLevel: 'cfgAppleLevel', appleSpeed: 'cfgAppleSpeed', appleArc: 'cfgAppleArc', reachZone: 'cfgReachZone', reachMax: 'cfgReachMax', fairLevel: 'cfgFairLevel',
   breathPattern: 'cfgBreathPattern', neckRange: 'cfgNeckRange', breathContent: 'cfgBreathContent',
-  breathLandscape: 'cfgBreathLandscape', breathGuidedMin: 'cfgBreathGuidedMin', breathSettle: 'cfgBreathSettle', breathCount: 'cfgBreathCount', breathVoice: 'cfgBreathVoice', breathVisual: 'cfgBreathVisual',
+  breathLandscape: 'cfgBreathLandscape', breathGuidedMin: 'cfgBreathGuidedMin', breathSettle: 'cfgBreathSettle', breathSettleSecs: 'cfgBreathSettleSecs', breathCount: 'cfgBreathCount', breathVoice: 'cfgBreathVoice', breathVisual: 'cfgBreathVisual',
 };
 
 // Las zonas salen de la misma lista que usa el visor (así lo que se elige aquí es lo que se registra allá).
@@ -541,7 +541,7 @@ function renderMetrics(m) {
   const breath = !!(cm.config && cm.config.gameMode === 'breath');
   // Respira no tiene meta de repeticiones: el progreso es el tiempo; se muestran respiraciones y pajaritos.
   const p360 = breath && cm.config.breathContent === 'paisaje';
-  const totalSec = p360 ? (Number(cm.config.breathGuidedMin) || 5) * 60 + (cm.config.breathSettle === 'off' ? 0 : 120) + 20
+  const totalSec = p360 ? (Number(cm.config.breathGuidedMin) || 5) * 60 + (cm.config.breathSettle === 'off' ? 0 : 60 + (Number(cm.config.breathSettleSecs) || 60)) + 20
     : isNum(cm.minutes) && cm.minutes > 0 ? cm.minutes * 60 : 0;
   const pct = breath ? (totalSec ? Math.min(100, Math.round(((cm.activeSec || 0) / totalSec) * 100)) : 0) : progressPercent(hits, reps);
 

@@ -370,7 +370,7 @@ export class LandscapeScene {
     this.dome.position.set(0, this.eyeH, 0);
     this.dome.rotation.y = (YAW[id] || 0) * Math.PI / 180;
     this.guideGroup.position.set(0, this.eyeH - 0.12, -2.2);
-    this.plan = landscapePlan(this.cfg.breathGuidedMin, this.cfg.breathSettle !== 'off', this.cfg.breathPattern);
+    this.plan = landscapePlan(this.cfg.breathGuidedMin, this.cfg.breathSettle !== 'off', this.cfg.breathPattern, Number(this.cfg.breathSettleSecs) || undefined);
     this.visual = ['barra', 'flor', 'luz'].includes(this.cfg.breathVisual) ? this.cfg.breathVisual : 'barra';
     this.bar.visible = this.visual === 'barra';
     this.flower.visible = this.visual === 'flor';
