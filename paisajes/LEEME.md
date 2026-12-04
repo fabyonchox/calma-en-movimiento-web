@@ -4,10 +4,10 @@ Respira 360 busca aquí una foto por paisaje. Si una foto no está, el juego usa
 
 | Archivo | Paisaje |
 | --- | --- |
-| `amanecer.jpg` | Amanecer sereno (Poly Haven «Qwantani Dusk 2 Pure Sky», CC0) — incluida |
-| `nubes.jpg` | Cielo con nubes (Poly Haven «Citrus Orchard Pure Sky», CC0) — incluida |
-| `atardecer.jpg` | Tarde despejada (Poly Haven «Qwantani Late Afternoon Pure Sky», CC0) — incluida |
-| `noche.jpg` | Noche estrellada (Poly Haven «Qwantani Night Pure Sky», CC0) — incluida |
+| `amanecer.jpg` | Lago al amanecer (Poly Haven «Lakeside Sunrise», CC0) — incluida |
+| `nubes.jpg` | Playa con cielo de nubes (Poly Haven «Umhlanga Sunrise», CC0) — incluida |
+| `atardecer.jpg` | Lago en una tarde despejada (Poly Haven «Lakeside», CC0) — incluida |
+| `noche.jpg` | Lago de noche con estrellas (Poly Haven «Lakeside Night», CC0, oscurecida) — incluida |
 | `playa.jpg` | Playa y bahía (Poly Haven «Secluded Beach», CC0) — incluida |
 | `cascada.jpg` | Río en el bosque (Poly Haven «Lauter Waterfall», CC0) — incluida |
 | `pradera.jpg` | Pradera (Poly Haven «Meadow 2», CC0) — incluida |
@@ -22,5 +22,5 @@ Requisitos:
 
 Si lo más bonito de la foto no queda al frente, se ajusta el giro en `YAW` dentro de `paisaje360.js`.
 
-Las cuatro fotos de cielo se convirtieron desde los archivos EXR (4K) con un ajuste de tonos suave y exposición
-reducida (noche −3,3 pasos; tarde −1; amanecer y nubes −0,7).
+Los ocho paisajes son fotos 360° completas (con agua o suelo reales). El juego ya no dibuja mar, islas ni estrellas encima.
+Las fotos de las luces altas (sol) de playa, pradera, amanecer, nubes y atardecer se suavizaron un poco para que no deslumbren.

@@ -24,15 +24,12 @@ function rng(seed) {
 
 // Elementos 3D sobre cada cielo, para que el lugar se distinga (las fotos "puresky" son solo cielo):
 // agua en calma bajo el horizonte, islas lejanas y, de noche, estrellas nítidas.
-const LOOK = {
-  amanecer: { water: 0x7472c0, waterHi: 0xf4d6e6, island: 0x4f4a86, stars: 0 },
-  nubes: { water: 0x7d9cc0, waterHi: 0xf2f6fb, island: 0x56708c, stars: 0 },
-  atardecer: { water: 0x35507c, waterHi: 0xeaf0f6, island: 0x26364f, stars: 0 },
-  noche: { water: 0x0c1222, waterHi: 0x6d7fa8, island: 0x05080f, stars: 1 },
-};
+// Escenario dibujado por el juego (agua, islas, estrellas) para paisajes que traen solo cielo.
+// Hoy los ocho paisajes son fotos 360° completas (con agua o suelo reales), así que no se dibuja nada encima.
+const LOOK = {};
 
 // Giro de cada foto para que lo más bonito quede al frente (grados; se ajusta al ver la foto en el Quest)
-const YAW = { amanecer: 0, nubes: 0, atardecer: 0, noche: 140, playa: 0, cascada: 0, pradera: 0, bosque: 0 };
+const YAW = { amanecer: 0, nubes: 0, atardecer: 0, noche: 0, playa: 0, cascada: 0, pradera: 0, bosque: 0 };
 
 /* ---------- Paisajes pintados (reemplazo mientras no estén las fotos) ---------- */
 function paintLandscape(id) {
