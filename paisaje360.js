@@ -410,18 +410,30 @@ export class LandscapeScene {
       const tex = c ? new T.CanvasTexture(c) : null;
       if (tex && T.SRGBColorSpace) tex.colorSpace = T.SRGBColorSpace;
       this.textures[id] = tex;
-      if (typeof document !== 'undefined' && T.TextureLoader) {
-        try {
-          new T.TextureLoader().load('paisajes/' + id + '.jpg', (photo) => {
-            if (T.SRGBColorSpace) photo.colorSpace = T.SRGBColorSpace;
-            this.textures[id] = photo;
-            if (this.id === id) { this.domeMat.map = photo; this.domeMat.needsUpdate = true; }
-          }, undefined, () => { /* sin foto: queda el paisaje pintado */ });
-        } catch (e) { /* ok */ }
-      }
+      if (typeof document !== 'undefined' && T.TextureLoader) this.loadPhoto(id, 0);
     }
     this.domeMat.map = this.textures[id];
     this.domeMat.needsUpdate = true;
+  }
+
+  // La foto se pide al servidor; si la red del visor es lenta o falla, se reintenta (hasta 3 veces) antes de quedarse con el dibujo.
+  loadPhoto(id, intento) {
+    const T = this.T;
+    const url = 'paisajes/' + id + '.jpg' + (intento ? '?r=' + intento : '');
+    this.photoState = this.photoState || {};
+    this.photoState[id] = 'cargando';
+    try {
+      new T.TextureLoader().load(url, (photo) => {
+        if (T.SRGBColorSpace) photo.colorSpace = T.SRGBColorSpace;
+        this.textures[id] = photo;
+        this.photoState[id] = 'foto';
+        if (this.id === id) { this.domeMat.map = photo; this.domeMat.needsUpdate = true; }
+      }, undefined, () => {
+        this.photoState[id] = 'error';
+        if (intento < 3) setTimeout(() => this.loadPhoto(id, intento + 1), 1500 * (intento + 1));
+        /* sin foto tras los reintentos: queda el paisaje pintado */
+      });
+    } catch (e) { this.photoState[id] = 'error'; }
   }
 
   setVisible(v) { this.group.visible = !!v && this.amount > 0.001; this.wantVisible = !!v; }
