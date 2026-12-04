@@ -1,5 +1,5 @@
 // Prueba de la lógica de los niveles 2 y 3 de la Cosecha del Manzano.
-import { DEFAULTS, normalizeConfig, pickTarget, moveWaypoint, targetBounds, stepToward, fallStep, warnShake, APPLE_SPEEDS, APPLE_GROUND_Y } from '../logic.js';
+import { DEFAULTS, normalizeConfig, pickTarget, moveWaypoint, targetBounds, stepToward, stepApple, fallStep, warnShake, APPLE_SPEEDS, APPLE_GROUND_Y } from '../logic.js';
 let fail = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALLA') + ' ' + m); if (!c) fail++; };
 
 // Configuración
@@ -14,7 +14,7 @@ for (const side of ['right', 'left', 'both']) {
     let base = pickTarget(cfg, dist).pos; let bad = 0; let maxStep = 0;
     let pos = { ...base }; let goal = moveWaypoint(cfg, dist, base);
     for (let i = 0; i < 4000; i++) {
-      const st = stepToward(pos, goal, APPLE_SPEEDS.slow.move, 0.016);
+      const st = stepApple(pos, goal, APPLE_SPEEDS.slow.move, 0.016, cfg, dist);
       maxStep = Math.max(maxStep, Math.hypot(st.pos.x - pos.x, st.pos.y - pos.y, st.pos.z - pos.z));
       pos = st.pos; if (st.arrived) goal = moveWaypoint(cfg, dist, base);
       const r = Math.hypot(pos.x, pos.z);

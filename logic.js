@@ -429,6 +429,12 @@ export function clampToReach(p, cfg, b) {
 }
 
 // Avanza un punto hacia una meta a velocidad fija (m/s). Devuelve el punto nuevo y si ya llegó.
+// Un paso de la manzana que se mueve (nivel 2): va hacia su meta en línea recta, pero se mantiene dentro del
+// alcance cómodo (en alcances cortos, la línea recta entre dos puntos podía pasar más cerca del cuerpo que el mínimo).
+export function stepApple(pos, goal, speed, dt, cfg, dist) {
+  const st = stepToward(pos, goal, speed, dt);
+  return { pos: clampToReach(st.pos, cfg, targetBounds(cfg, dist)), arrived: st.arrived };
+}
 export function stepToward(pos, goal, speed, dt) {
   const dx = goal.x - pos.x; const dy = goal.y - pos.y; const dz = goal.z - pos.z;
   const d = Math.hypot(dx, dy, dz);

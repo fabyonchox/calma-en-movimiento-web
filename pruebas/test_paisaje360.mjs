@@ -58,4 +58,16 @@ assert.equal(patternHolds('caja'), true); assert.equal(patternHolds('4-2-6'), tr
   const sc2 = new LandscapeScene(THREE, new THREE.Group(), {}); sc2.configure({ breathSettle: 'off', breathGuidedMin: 3, breathPattern: '4-6', breathVisual: 'flor' }, 1.15); sc2.start();
   assert.ok(sc2.flower.visible && !sc2.bar.visible, 'opción flor');
 }
+// Duración de la llegada elegible (20, 30 o 60 s); un valor raro vuelve al por defecto
+{
+  assert.equal(landscapePlan(5, true, '4-6', 30).settle, 30);
+  assert.equal(landscapePlan(5, true, '4-6', 30).total, 30 + 300 + 60 + 20);
+  assert.equal(landscapePlan(5, false, '4-6', 30).settle, 0, 'sin llegada, no hay espera');
+  assert.equal(DEFAULTS.breathSettleSecs, 30);
+  assert.equal(normalizeConfig({ breathSettleSecs: '20' }).breathSettleSecs, 20);
+  assert.equal(normalizeConfig({ breathSettleSecs: 5 }).breathSettleSecs, 30, 'valor no permitido: vuelve a 30');
+  assert.equal(normalizeConfig({ breathSettleSecs: 'x' }).breathSettleSecs, 30);
+  const sc3 = new LandscapeScene(THREE, new THREE.Group(), {}); sc3.configure({ breathLandscape: 'playa', breathSettle: 'on', breathSettleSecs: 20, breathGuidedMin: 3, breathPattern: '4-6' }, 1.15);
+  assert.equal(sc3.plan.settle, 20, 'la escena usa la llegada elegida');
+}
 console.log('OK: Respira 360');
